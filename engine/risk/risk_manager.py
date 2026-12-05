@@ -624,13 +624,14 @@ class RiskManager:
         # Altcoins volátiles: mínimo 1.80% del precio de entrada (Protección anti-ruido de mechas)
         # Criptomonedas de alta capitalización (BTC/ETH) y Oro/Plata: mínimo 0.60% del precio de entrada
         asset_upper = asset.upper()
-        if any(core_asset in asset_upper for core_asset in ["BTC", "ETH", "PAXG", "XAG"]):
+        if any(core_asset in asset_upper for core_asset in ["BTC", "ETH", "PAXG", "XAU", "XAG"]):
             dynamic_min_sl_pct = 0.0060  # 0.60%
         else:
             dynamic_min_sl_pct = 0.0180  # 1.80% (Límite de seguridad anti-ruido para altcoins)
             
         min_sl_dist = current_price * dynamic_min_sl_pct
-        max_sl_dist = current_price * (tuning.get("max_sl_pct", 100.0) / 100.0)
+        from engine.core.execution_kernel import ExecutionKernel
+        max_sl_dist = current_price * min(ExecutionKernel.get_max_sl_pct(kwargs.get("interval", "15m")), tuning.get("max_sl_pct", 100.0) / 100.0)
         
         sl_exceeded_max = False
         if initial_risk_dist < min_sl_dist:
@@ -638,7 +639,8 @@ class RiskManager:
             final_risk = min_sl_dist
         elif initial_risk_dist > max_sl_dist:
             sl_exceeded_max = True
-            final_risk = initial_risk_dist
+            sl = current_price - max_sl_dist if signal_type == "LONG" else current_price + max_sl_dist
+            final_risk = max_sl_dist
         else:
             final_risk = initial_risk_dist
 
@@ -747,6 +749,11 @@ class RiskManager:
             if tp1 >= current_price or tp1 > calc_tp1: tp1 = calc_tp1
             if tp2 >= tp1 or tp2 > calc_tp2: tp2 = min(tp2, calc_tp2)
             if tp3 >= tp2 or tp3 > calc_tp3: tp3 = min(tp3, calc_tp3)
+
+        sanitized = ExecutionKernel.sanitize_bracket_levels(
+            direction=signal_type, entry_price=current_price, stop_loss=sl, tp1=tp1, tp2=tp2, tp3=tp3
+        )
+        sl, tp1, tp2, tp3, final_risk = sanitized["stop_loss"], sanitized["tp1"], sanitized["tp2"], sanitized["tp3"], sanitized["sl_distance"]
 
         final_reward = abs(tp1 - current_price)
         final_reward_tp3 = abs(tp3 - current_price)

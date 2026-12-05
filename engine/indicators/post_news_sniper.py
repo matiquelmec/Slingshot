@@ -122,6 +122,20 @@ class PostNewsInstitutionalSniper:
             tp2 = ote_entry - (dist * 3.0)
             tp3 = ote_entry - (dist * 4.5)
 
+        from engine.core.execution_kernel import ExecutionKernel
+        sanitized = ExecutionKernel.sanitize_bracket_levels(
+            direction=direction,
+            entry_price=ote_entry,
+            stop_loss=stop_loss,
+            tp1=tp1,
+            tp2=tp2,
+            tp3=tp3,
+        )
+        stop_loss = sanitized["stop_loss"]
+        tp1 = sanitized["tp1"]
+        tp2 = sanitized["tp2"]
+        tp3 = sanitized["tp3"]
+
         is_near_ote = abs(current_price - ote_entry) / ote_entry <= 0.0035
 
         has_fvg = False

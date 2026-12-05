@@ -1121,3 +1121,9 @@ Sometidas las 3 optimizaciones a la matriz experimental de 180 días en los 13 a
 - **Calendario Institucional (`market_calendar.py` / `marketCalendar.ts`):** Detección en `<0.01ms` de feriados `NYSE/CME/LSE` y *Early Closes 13:00 NY*.
 - **Cero Horas UTC Fijas:** `is_toxic_hour_sop137`, `Confluence` y `MarketScanner` operan con `ZoneInfo` IANA (inmunes a DST y brecha transatlántica de 3 semanas).
 - **True Trading Day & Multi-Session AVWAP:** TradFi rota `PDH/PDL` a las `17:00 NY` y ancla `Session VWAP` en `18:00 NY Globex`, `08:00 Londres` y `09:30 NY RTH`; `SessionClock.tsx` integra alertas de feriado/Early Close y reloj `Europe/Prague`.
+
+
+---
+
+## SOP-161: Blindaje Geométrico SL/TP Multi-Timeframe
+- `ExecutionKernel.sanitize_bracket_levels()` y `MAX_SL_PCT_BY_INTERVAL` erradican físicamente cualquier `TP <= 0` o nivel invertido en `15m/1h/4h/1d` en Bitunix y FTMO.

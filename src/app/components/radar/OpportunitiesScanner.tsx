@@ -180,7 +180,9 @@ export default function OpportunitiesScanner() {
     }
     
     // Ordenar de mayor a menor confluencia (Prioridad Máxima Primero)
-    const currentOpps = [...filteredOpps].sort((a, b) => b.confluence_score - a.confluence_score);
+    const currentOpps = [...filteredOpps]
+        .filter((o) => o.price > 0 && o.stop_loss > 0 && o.tp1 > 0 && o.tp3 > 0)
+        .sort((a, b) => b.confluence_score - a.confluence_score);
 
     const toggleExpand = (assetKey: string) => {
         if (expandedAsset === assetKey) {

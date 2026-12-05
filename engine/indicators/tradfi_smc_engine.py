@@ -262,20 +262,30 @@ def evaluate_tradfi_bar(
         return None
 
     sign = 1.0 if direction == "LONG" else -1.0
+    from engine.core.execution_kernel import ExecutionKernel
+    sanitized = ExecutionKernel.sanitize_bracket_levels(
+        direction=direction,
+        entry_price=entry,
+        stop_loss=sl,
+        tp1=entry + sign * dist * 1.3,
+        tp2=entry + sign * dist * 2.4,
+        tp3=entry + sign * dist * 3.8,
+        be_price=entry + sign * dist * 1.0,
+    )
     return {
         "asset": symbol,
         "direction": direction,
         "archetype": archetype,
-        "price": entry,
+        "price": sanitized["entry_price"],
         "current_price": close,
-        "stop_loss": sl,
-        "be_price": entry + sign * dist * 1.0,
-        "tp1": entry + sign * dist * 1.3,
-        "tp2": entry + sign * dist * 2.4,
-        "tp3": entry + sign * dist * 3.8,
-        "r_dist": dist,
+        "stop_loss": sanitized["stop_loss"],
+        "be_price": sanitized["be_price"],
+        "tp1": sanitized["tp1"],
+        "tp2": sanitized["tp2"],
+        "tp3": sanitized["tp3"],
+        "r_dist": sanitized["sl_distance"],
         "cost_r": round(cost_r, 4),
         "confluence_score": min(100, score),
         "checklist": checklist,
-        "is_killzone": is_tradfi_killzone(ts),
+        "is_killzone": is_tradfi_killzone(ts, symbol=symbol),
     }

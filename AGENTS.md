@@ -494,3 +494,10 @@ Todos los mensajes de commit deben seguir estrictamente el estándar de Conventi
    * `is_toxic_hour_sop137()` evalúa `ZoneInfo("Europe/London")` (`08h, 11h`) y `ZoneInfo("America/New_York")` (`10h, 17h, 18h`) absorbiendo automáticamente verano, invierno y las 3 semanas anuales de desfase transatlántico US/EU.
 3. **True Trading Day (`17:00 NY` TradFi vs `00:00 UTC` Cripto) & Multi-Session AVWAP TradFi:**
    * `SessionManager` rota `PDH/PDL` a las `17:00 America/New_York` para metales y TradFi, y `tradfi_smc_engine.py` ancla el `Session VWAP` a `Globex 18:00 NY` / `London 08:00` / `NY RTH 09:30`.
+
+
+---
+
+## SOP-161: Invariante Geométrico de Positividad y Techo SL Multi-Timeframe
+1. **Techo Máximo de SL (`ExecutionKernel.MAX_SL_PCT_BY_INTERVAL`):** `15m <= 4%`, `1h <= 7%`, `4h <= 12%`, `1d <= 18%` aplicado efectivamente en `RiskManager` (y `XAU` incluido en `0.60%` de baja volatilidad).
+2. **Invariante Inviolable (`ExecutionKernel.sanitize_bracket_levels`):** Garantiza `0 < SL < Entry < TP1 < TP2 < TP3` en `LONG` y `SL > Entry > TP1 > TP2 > TP3 >= Entry * 0.15 > 0` en `SHORT` en `RiskManager`, `PostNewsSniper`, `TradFiSMCEngine`, `MarketScanner` y filtro defensivo en `OpportunitiesScanner.tsx`.

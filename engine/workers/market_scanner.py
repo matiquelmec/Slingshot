@@ -974,18 +974,29 @@ class MarketScanner:
             cur_p_ote = float(df["close"].iloc[-1])
             is_chasing, _ = self._ote_watchdog(clean_dir, cur_p_ote, fib_data)
 
+        from engine.core.execution_kernel import ExecutionKernel
+        raw_entry = float(sig.get("price", 0))
+        sanitized = ExecutionKernel.sanitize_bracket_levels(
+            direction=clean_dir,
+            entry_price=raw_entry,
+            stop_loss=float(sig.get("stop_loss", 0)),
+            tp1=float(sig.get("tp1", 0)),
+            tp2=float(sig.get("tp2", 0)),
+            tp3=float(sig.get("take_profit_3r", sig.get("tp3", 0))),
+        ) if raw_entry > 0 else None
+
         return {
             "asset":             sym,
             "interval":          sig.get("interval", interval),
             "direction":         clean_dir,
             "type":              sig.get("type", "SMC Sniper"),
             "playbook":          playbook_name or "OB_DISCOUNT_RETEST",
-            "price":             float(sig.get("price", 0)),
-            "stop_loss":         float(sig.get("stop_loss", 0)),
-            "tp1":               float(sig.get("tp1", 0)),
-            "tp2":               float(sig.get("tp2", 0)),
-            "tp3":               float(sig.get("take_profit_3r", 0)),
-            "rr_ratio_tp3":      float(sig.get("rr_ratio_tp3", 3.0)),
+            "price":             sanitized["entry_price"] if sanitized else raw_entry,
+            "stop_loss":         sanitized["stop_loss"] if sanitized else float(sig.get("stop_loss", 0)),
+            "tp1":               sanitized["tp1"] if sanitized else float(sig.get("tp1", 0)),
+            "tp2":               sanitized["tp2"] if sanitized else float(sig.get("tp2", 0)),
+            "tp3":               sanitized["tp3"] if sanitized else float(sig.get("take_profit_3r", 0)),
+            "rr_ratio_tp3":      sanitized["rr_ratio_tp3"] if sanitized else float(sig.get("rr_ratio_tp3", 3.0)),
             "confluence_score":  int(sig.get("confluence", {}).get("score", 70)),
             "checklist":         sig.get("confluence", {}).get("checklist", []),
             "is_active_trigger": is_active,
